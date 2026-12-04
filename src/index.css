@@ -738,11 +738,11 @@ figcaption {
 .final__stat dt {
   font-size: 20px;
 }
-/* Downloads: duas opções separadas por um traço vertical. */
+/* Downloads: três opções (computador, Android, navegador) separadas por um traço vertical. */
 .downloads__list {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  width: min(100%, 780px);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: min(100%, 1080px);
   list-style: none;
 }
 .download {

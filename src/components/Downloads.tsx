@@ -22,6 +22,14 @@ function PlatformIcon({ platform }: { platform: Download["platform"] }) {
       </svg>
     );
   }
+  if (platform === "web") {
+    return (
+      <svg {...common}>
+        <circle cx="32" cy="32" r="25" />
+        <path d="M7 32h50M32 7c-9 8-9 42 0 50M32 7c9 8 9 42 0 50" />
+      </svg>
+    );
+  }
   return (
     <svg {...common}>
       <rect x="5" y="9" width="54" height="36" rx="5" />
@@ -30,7 +38,14 @@ function PlatformIcon({ platform }: { platform: Download["platform"] }) {
   );
 }
 
-type Aparelho = Download["platform"] | "iphone" | null;
+type Aparelho = "desktop" | "android" | "iphone" | null;
+
+/** No iPhone/iPad não há app: o recomendado é jogar no navegador. */
+const RECOMENDADO_POR_APARELHO: Record<Exclude<Aparelho, null>, Download["platform"]> = {
+  desktop: "desktop",
+  android: "android",
+  iphone: "web",
+};
 
 /** Que aparelho está abrindo o site: o download certo vem primeiro e ganha o selo. */
 function detectarAparelho(): Aparelho {
@@ -44,30 +59,37 @@ function detectarAparelho(): Aparelho {
 export default function Downloads({ items }: { items: Download[] }) {
   const anyAvailable = items.some((item) => item.url);
   const aparelho = useMemo(detectarAparelho, []);
-  const ordenados = [...items].sort((a, b) => Number(b.platform === aparelho) - Number(a.platform === aparelho));
+  const recomendado = aparelho ? RECOMENDADO_POR_APARELHO[aparelho] : null;
+  const ordenados = [...items].sort(
+    (a, b) => Number(b.platform === recomendado) - Number(a.platform === recomendado),
+  );
 
   return (
     <div className="downloads">
       {aparelho === "iphone" && (
         <p className="downloads__aviso">
-          Ainda não existe versão para iPhone ou iPad. Abra este site num computador com Windows ou
-          num celular Android.
+          Ainda não existe app para iPhone ou iPad, mas dá para jogar direto no navegador.
         </p>
       )}
       <ul className="downloads__list">
         {ordenados.map((item) => {
-          const recomendado = item.platform === aparelho;
+          const ehRecomendado = item.platform === recomendado;
           return (
-            <li key={item.platform} className={`download${recomendado ? " download--recomendado" : ""}`}>
-              {recomendado && <p className="download__selo">Para este aparelho</p>}
+            <li key={item.platform} className={`download${ehRecomendado ? " download--recomendado" : ""}`}>
+              {ehRecomendado && <p className="download__selo">Para este aparelho</p>}
               <PlatformIcon platform={item.platform} />
               <h3 className="download__title">{item.title}</h3>
               <p className="download__detail">
                 {item.detail} · {item.tamanho}
               </p>
-              {item.url ? (
+              {item.url && item.nome === null ? (
+                // Versão web: abre o jogo numa aba nova, sem baixar nada.
+                <a className="btn btn--primary" href={item.url} target="_blank" rel="noopener">
+                  Jogar agora
+                </a>
+              ) : item.url ? (
                 // Link direto para o arquivo: o navegador baixa sem sair da página.
-                <a className="btn btn--primary" href={item.url} download={item.nome}>
+                <a className="btn btn--primary" href={item.url} download={item.nome ?? undefined}>
                   Baixar
                 </a>
               ) : (
@@ -76,7 +98,7 @@ export default function Downloads({ items }: { items: Download[] }) {
                 </span>
               )}
               <details className="download__ajuda">
-                <summary>Como instalar</summary>
+                <summary>{item.nome === null ? "Como jogar" : "Como instalar"}</summary>
                 <ol>
                   {item.instalar.map((passo) => (
                     <li key={passo}>{passo}</li>

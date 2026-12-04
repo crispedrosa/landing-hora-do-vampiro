@@ -148,11 +148,11 @@ export const media = {
 };
 
 export type Download = {
-  platform: "desktop" | "android";
+  platform: "desktop" | "android" | "web";
   title: string;
   detail: string;
-  /** Nome do arquivo na Release (sem espaços). */
-  nome: string;
+  /** Nome do arquivo na Release (sem espaços). null = abre no navegador, sem baixar. */
+  nome: string | null;
   tamanho: string;
   /** Link do arquivo. null = "Em breve". */
   url: string | null;
@@ -172,7 +172,7 @@ export const links = {
       instalar: [
         "Abra o arquivo baixado. Não precisa instalar: o jogo abre direto.",
         "Se o Windows mostrar \"O Windows protegeu o computador\", clique em \"Mais informações\" e depois em \"Executar assim mesmo\". O aviso aparece porque o jogo é independente e não tem assinatura digital paga.",
-        "Se aparecer \"O controle inteligente de aplicativos bloqueou um aplicativo\", o Windows não deixa abrir jogos sem assinatura digital neste computador. Jogue pelo celular Android, ou em outro computador sem essa proteção ligada.",
+        "Se aparecer \"O controle inteligente de aplicativos bloqueou um aplicativo\", o Windows não deixa abrir jogos sem assinatura digital neste computador. Use a opção \"Jogar no navegador\": funciona no mesmo computador, sem instalar.",
       ],
     },
     {
@@ -186,6 +186,21 @@ export const links = {
         "Baixe pelo celular e toque no arquivo quando o download terminar.",
         "Na primeira vez, o Android pede para permitir a instalação \"desta fonte\" (o navegador). Permita e volte para instalar.",
         "Se o Play Protect avisar sobre app desconhecido, toque em \"Instalar mesmo assim\".",
+      ],
+    },
+    {
+      // Versão web do jogo (exportada do Godot para public/jogar/): abre direto, sem instalar.
+      platform: "web",
+      title: "Jogar no navegador",
+      detail: "Sem instalar · computador ou celular",
+      nome: null,
+      tamanho: "carrega 125 MB",
+      url: arquivo("jogar/index.html"),
+      instalar: [
+        "Clique em \"Jogar agora\": o jogo abre numa aba nova.",
+        "Na primeira vez ele carrega uns 125 MB. Use Wi-Fi no celular.",
+        "Funciona melhor no Chrome, Edge ou Firefox atualizados. No iPhone, use o Safari atualizado.",
+        "O progresso fica salvo neste navegador.",
       ],
     },
   ] as Download[],
