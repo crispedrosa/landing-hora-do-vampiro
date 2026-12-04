@@ -171,7 +171,8 @@ export const links = {
       url: daRelease("A-Hora-do-Vampiro-Windows.exe"),
       instalar: [
         "Abra o arquivo baixado. Não precisa instalar: o jogo abre direto.",
-        "Se o Windows mostrar \"O Windows protegeu o computador\", clique em \"Mais informações\" e depois em \"Executar assim mesmo\". O aviso aparece porque o jogo é independente e não tem assinatura paga.",
+        "Se o Windows mostrar \"O Windows protegeu o computador\", clique em \"Mais informações\" e depois em \"Executar assim mesmo\". O aviso aparece porque o jogo é independente e não tem assinatura digital paga.",
+        "Se aparecer \"O controle inteligente de aplicativos bloqueou um aplicativo\", o Windows não deixa abrir jogos sem assinatura digital neste computador. Jogue pelo celular Android, ou em outro computador sem essa proteção ligada.",
       ],
     },
     {
@@ -192,5 +193,10 @@ export const links = {
   social: [] as { label: string; href: string }[],
 };
 
-/** Créditos da equipe, por exemplo: { role: "Game design", name: "..." }. */
-export const credits: { role: string; name: string }[] = [];
+/** Créditos da equipe: nome e o que a pessoa fez/é. */
+export const credits: { name: string; role: string }[] = [
+  {
+    name: "Cristiana do Nascimento Pedrosa",
+    role: "UX Designer e Game Designer · Licencianda em Computação",
+  },
+];

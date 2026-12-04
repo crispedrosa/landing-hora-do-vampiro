@@ -23,7 +23,10 @@ function calcular(): Estado {
   const inicio = topo(INICIO_DO_DIA);
   const noite = topo(NOITE);
   const amanhecer = topo(AMANHECER);
-  if (meio >= amanhecer) return { visivel: true, texto: "06:00", rotulo: "Dia 2 · amanheceu", periodo: "amanhecer" };
+  // Some quando o rodapé aparece, para não cobrir os créditos.
+  const rodape = document.querySelector("footer")?.getBoundingClientRect().top ?? Infinity;
+  if (meio >= amanhecer)
+    return { visivel: rodape > window.innerHeight - 20, texto: "06:00", rotulo: "Dia 2 · amanheceu", periodo: "amanhecer" };
   if (meio >= noite) return { visivel: true, texto: "18:00", rotulo: "Hora do Vampiro", periodo: "noite" };
   const p = Math.min(Math.max((meio - inicio) / Math.max(noite - inicio, 1), 0), 1);
   const minutos = Math.floor((p * HORAS_DO_DIA * 60) / BLOCO_MIN) * BLOCO_MIN;

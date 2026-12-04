@@ -13,8 +13,9 @@ export default function Footer() {
           {credits.length > 0 ? (
             <ul className="footer__list" aria-label="Créditos">
               {credits.map((credit) => (
-                <li key={`${credit.role}-${credit.name}`}>
-                  {credit.role}: {credit.name}
+                <li key={credit.name} className="footer__credito">
+                  <strong>{credit.name}</strong>
+                  <span>{credit.role}</span>
                 </li>
               ))}
             </ul>
