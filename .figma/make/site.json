@@ -1,0 +1,10 @@
+{
+  "description": "Explore the world of A Hora do Vampiro through an immersive game landing page featuring its story, survival mechanics, artwork, and interactive horror atmosphere.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

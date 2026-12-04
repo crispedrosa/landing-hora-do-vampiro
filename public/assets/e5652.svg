@@ -1,0 +1,12 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="330" height="240" viewBox="0 0 330 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Doodle">
+<path id="Vector" d="M95.5263 90.9474L165 26.5263L237 90.9474V205.895H95.5263V90.9474Z" stroke-width="8.8421" stroke-linejoin="round" stroke="black"/>
+<path id="Vector_2" d="M130.895 39.1579L165 16.4211L199.105 39.1579M128.368 97.2632H202.895V156.632H128.368V97.2632Z" stroke-width="7.57895" stroke="black"/>
+<path id="Vector_3" d="M189 126.316C189 139.571 178.255 150.316 165 150.316C151.745 150.316 141 139.571 141 126.316C141 113.061 151.745 102.316 165 102.316C178.255 102.316 189 113.061 189 126.316Z" stroke-width="7.57895" stroke="#D60000"/>
+<g id="Vector_4">
+<path d="M165 126.316L167.526 108.632ZM165 126.316L180.158 135.158ZM132.158 205.895L113.211 232.421ZM197.842 205.895L218.053 232.421Z" fill="black"/>
+<path d="M167.526 108.632L165 126.316L180.158 135.158M132.158 205.895L113.211 232.421M197.842 205.895L218.053 232.421" stroke-width="8.8421" stroke-linecap="round" stroke="black"/>
+</g>
+<path id="Vector_5" d="M151.105 97.2632C144.789 79.5789 161.211 66.9474 173.842 82.1053" stroke-width="6.31579" stroke="black"/>
+</g>
+</svg>

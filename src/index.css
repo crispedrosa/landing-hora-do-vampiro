@@ -1,0 +1,1540 @@
+@import "tailwindcss";
+
+/* Fontes do próprio jogo (licença SIL OFL, arquivos em public/fonts). */
+@font-face {
+  font-family: "Lacquer";
+  src: url("/fonts/Lacquer-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Comic Relief";
+  src: url("/fonts/ComicRelief-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Comic Relief";
+  src: url("/fonts/ComicRelief-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Just Breathe";
+  src: url("/fonts/JustBreathe.otf") format("opentype");
+  font-weight: 400;
+  font-display: swap;
+}
+
+/* ---------- Variáveis de design ---------- */
+:root {
+  --color-ink: #000000;
+  --color-paper: #ffffff;
+  --color-danger: #d60000;
+  --color-logo-red: #e30000;
+  --color-note: #ffd600;
+  --color-muted: rgb(255 255 255 / 0.68);
+  --color-line: rgb(255 255 255 / 0.18);
+
+  --font-hand: "Lacquer", "Comic Sans MS", cursive;
+  --font-text: "Comic Relief", "Comic Sans MS", "Comic Sans", "Chalkboard SE", sans-serif;
+  --font-diario: "Just Breathe", "Comic Relief", cursive;
+  /* Regra do jogo: amarelo = interação (hover/toque), vermelho = perigo. */
+  --color-hover: var(--color-note);
+
+  --text-caption: 14px;
+  --text-body: clamp(16px, 0.25vw + 15px, 18px);
+  --text-lead: clamp(20px, 0.4vw + 18px, 24px);
+  --text-section: clamp(40px, 3.2vw + 20px, 56px);
+
+  --content: 1160px;
+  --gutter: clamp(20px, 5vw, 48px);
+  --measure: 30rem;
+  --section-space: clamp(96px, 9vw, 140px);
+  --header-height: 68px;
+  --radius: 6px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: var(--header-height);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  /* Barra de rolagem — Firefox (não reconhece ::-webkit-scrollbar). */
+  @supports not selector(::-webkit-scrollbar) {
+    html {
+      scrollbar-color: rgb(255 255 255 / 0.35) var(--color-ink);
+      scrollbar-width: thin;
+    }
+  }
+  /* Barra de rolagem — Chrome, Edge e Safari: alça branca discreta, vermelha ao interagir. */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--color-ink);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgb(255 255 255 / 0.35);
+    border: 2px solid var(--color-ink);
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover,
+  ::-webkit-scrollbar-thumb:active {
+    background: var(--color-hover);
+  }
+  ::-webkit-scrollbar-corner {
+    background: var(--color-ink);
+  }
+  body {
+    background: var(--color-ink);
+    color: var(--color-paper);
+    font-family: var(--font-text);
+    font-size: var(--text-body);
+    line-height: 1.65;
+    /* clip (e não hidden): hidden quebraria o position: sticky da história e do diário */
+    overflow-x: clip;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-hand);
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+  img {
+    display: block;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-hover);
+    outline-offset: 4px;
+  }
+  ::selection {
+    background: var(--color-danger);
+    color: var(--color-paper);
+  }
+}
+
+/* ---------- Estrutura ---------- */
+.container {
+  width: min(100% - 2 * var(--gutter), var(--content));
+  margin-inline: auto;
+}
+.section {
+  padding-block: var(--section-space);
+}
+.skip-link {
+  position: absolute;
+  left: 16px;
+  top: -60px;
+  z-index: 60;
+  padding: 10px 16px;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  border-radius: var(--radius);
+}
+.skip-link:focus {
+  top: 12px;
+}
+
+/* ---------- Botões ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 12px 30px;
+  border: 2px solid var(--color-paper);
+  border-radius: var(--radius);
+  font-family: var(--font-hand);
+  font-size: 20px;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition:
+    transform 0.2s var(--ease),
+    background-color 0.2s var(--ease),
+    color 0.2s var(--ease);
+}
+.btn--primary {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+.btn--primary:hover {
+  transform: translateY(-2px);
+  background: var(--color-hover);
+  border-color: var(--color-hover);
+}
+.btn--secondary {
+  background: transparent;
+  color: var(--color-paper);
+}
+.btn--secondary:hover {
+  background: var(--color-hover);
+  border-color: var(--color-hover);
+  color: var(--color-ink);
+}
+.btn:active {
+  transform: translateY(1px);
+}
+.btn--small {
+  min-height: 40px;
+  padding: 8px 18px;
+  font-family: var(--font-text);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+/* Apenas o CTA principal do hero. */
+.hero__content > .btn {
+  position: relative;
+  overflow: hidden;
+  transform-origin: 12% 0;
+  font-family: var(--font-text);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  animation: hero-cta-tilt 4s ease-in-out infinite;
+}
+.hero__content > .btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 25%, rgb(0 0 0 / 14%) 45%, transparent 65%);
+  transform: translateX(-130%);
+}
+.hero__content > .btn:hover {
+  background: var(--color-hover);
+  border-color: var(--color-hover);
+  transform: translateY(2px) rotate(4deg);
+  box-shadow: 4px 5px 0 rgb(255 255 255 / 28%);
+  animation-play-state: paused;
+}
+.hero__content > .btn:hover::after {
+  animation: hero-cta-sweep 0.65s ease-out;
+}
+.hero__content > .btn:active {
+  transform: translateY(4px) rotate(5deg) scale(0.98);
+  box-shadow: 1px 2px 0 rgb(255 255 255 / 22%);
+}
+@keyframes hero-cta-tilt {
+  0%,
+  72%,
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+  78% {
+    transform: translateY(2px) rotate(4deg);
+  }
+  83% {
+    transform: translateY(0) rotate(-1deg);
+  }
+  88% {
+    transform: translateY(1px) rotate(2deg);
+  }
+  93% {
+    transform: translateY(0) rotate(0);
+  }
+}
+@keyframes hero-cta-sweep {
+  from {
+    transform: translateX(-130%);
+  }
+  to {
+    transform: translateX(130%);
+  }
+}
+
+/* ---------- Cabeçalho ---------- */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--color-ink);
+}
+.header__inner {
+  height: var(--header-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.header__brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.header__logo {
+  width: 40px;
+  height: 40px;
+}
+.wordmark {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: var(--font-hand);
+  line-height: 0.9;
+  letter-spacing: -0.06em;
+}
+.wordmark span:first-child {
+  font-size: 15px;
+}
+.wordmark__red {
+  font-size: 21px;
+  color: var(--color-logo-red);
+}
+.header__nav {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+.header__link {
+  font-size: 15px;
+  color: var(--color-muted);
+  transition: color 0.2s var(--ease);
+}
+.header__link:hover {
+  color: var(--color-hover);
+}
+.header__toggle {
+  display: none;
+  min-height: 44px;
+  padding: 0 4px;
+  background: none;
+  border: 0;
+  color: var(--color-paper);
+  font-size: 15px;
+  cursor: pointer;
+}
+
+/* ---------- 01 Hero ---------- */
+.hero {
+  position: relative;
+  /* Alta o suficiente para a paisagem inteira (1887 × 980). */
+  min-height: max(calc(100svh - var(--header-height)), 52vw);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: clamp(24px, 5vh, 64px) var(--gutter) clamp(120px, 14vw, 200px);
+  overflow: hidden;
+  text-align: center;
+}
+.hero__content {
+  position: relative;
+  z-index: 1;
+  /* Centro vertical real: anula a diferença entre o respiro superior e o inferior do hero. */
+  align-self: center;
+  margin-bottom: calc(clamp(24px, 5vh, 64px) - clamp(120px, 14vw, 200px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.hero__tagline {
+  margin: clamp(16px, 2vw, 28px) 0 clamp(28px, 3vw, 40px);
+  font-family: var(--font-hand);
+  font-size: var(--text-lead);
+  line-height: 1.2;
+}
+.hero__genres {
+  margin-top: 22px;
+  font-size: var(--text-caption);
+  color: var(--color-muted);
+  letter-spacing: 0.04em;
+}
+.hero__landscape {
+  position: absolute;
+  inset: auto 0 0;
+  pointer-events: none;
+}
+.hero__landscape img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1887 / 980;
+}
+.hero__cue {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: clamp(40px, 7vw, 110px);
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 4px 8px;
+  font-family: var(--font-hand);
+  font-size: 16px;
+  white-space: nowrap;
+  color: var(--color-paper);
+}
+.hero__cue span {
+  font-family: var(--font-text);
+  font-size: 22px;
+  line-height: 1;
+  animation: cue 2.4s var(--ease) infinite;
+}
+.hero__cue:hover,
+.hero__cue:hover span {
+  color: var(--color-hover);
+}
+@keyframes cue {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: translateY(6px);
+  }
+}
+
+/* Logotipo — proporções da tela inicial (1 unidade = 1px do quadro original de 996px). */
+.logo {
+  width: min(820px, 92vw);
+  container-type: inline-size;
+}
+.logo__canvas {
+  --u: calc(100cqw / 996);
+  position: relative;
+  display: block;
+  height: calc(330 * var(--u));
+}
+.logo__canvas img {
+  position: absolute;
+  max-width: none;
+}
+.logo__moon {
+  left: calc(452 * var(--u));
+  top: calc(-1.5 * var(--u));
+  width: calc(98.34 * var(--u));
+  height: calc(105.88 * var(--u));
+}
+.logo__top,
+.logo__bottom {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-family: var(--font-hand);
+  font-style: normal;
+}
+.logo__top {
+  top: calc(95 * var(--u));
+  font-size: calc(96 * var(--u));
+  letter-spacing: calc(-8.64 * var(--u));
+  line-height: normal;
+  color: var(--color-paper);
+}
+.logo__bottom {
+  top: calc(197 * var(--u));
+  font-size: calc(128 * var(--u));
+  letter-spacing: calc(-11.52 * var(--u));
+  line-height: 0.979;
+  color: var(--color-logo-red);
+}
+
+/* ---------- 02 Sobre ---------- */
+.about__grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 24px;
+  align-items: center;
+}
+.about__text {
+  grid-column: 1 / span 5;
+}
+.about__text h2 {
+  font-size: var(--text-section);
+  margin-bottom: 32px;
+}
+.about__text p {
+  max-width: var(--measure);
+  color: var(--color-muted);
+}
+.about__text .about__line {
+  margin-top: 28px;
+  font-family: var(--font-hand);
+  font-size: var(--text-lead);
+  line-height: 1.3;
+  color: var(--color-paper);
+}
+.about__art {
+  grid-column: 8 / span 5;
+  justify-self: end;
+  width: 100%;
+  max-width: 420px;
+}
+.about__art img {
+  width: 100%;
+  height: auto;
+}
+/* Neville — proporções do original (513,53 × 832,41); olhos 179,63 × 34,04. */
+.neville {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 513.53 / 832.41;
+}
+.about__art .neville__body,
+.about__art .neville__eyes {
+  position: absolute;
+  max-width: none;
+}
+.about__art .neville__body {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.about__art .neville__eyes {
+  left: 32.51%;
+  top: 33.4%;
+  width: 34.98%;
+  height: 4.09%;
+  transition: transform 0.18s ease-out;
+  will-change: transform;
+}
+.about__placeholder {
+  aspect-ratio: 4 / 5;
+  display: grid;
+  place-items: center;
+  border: 1px dashed var(--color-line);
+  border-radius: var(--radius);
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+}
+
+/* ---------- Títulos de seção ---------- */
+.section-title h2 {
+  font-size: var(--text-section);
+}
+.section-title__lead {
+  margin-top: 16px;
+  max-width: var(--measure);
+  font-size: var(--text-lead);
+  line-height: 1.4;
+  color: var(--color-muted);
+}
+.section-title--center {
+  text-align: center;
+}
+.section-title--center .section-title__lead {
+  margin-inline: auto;
+}
+
+/* ---------- Screenshots ---------- */
+.shot {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  overflow: hidden;
+  background: var(--color-ink);
+  border: 0;
+  border-radius: var(--radius);
+  cursor: zoom-in;
+}
+.shot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s var(--ease);
+}
+button.shot:hover img {
+  transform: scale(1.015);
+}
+.shot--placeholder {
+  display: grid;
+  place-items: center;
+  border: 1px dashed var(--color-line);
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+  cursor: default;
+}
+figcaption {
+  margin-top: 12px;
+  font-size: var(--text-caption);
+  color: var(--color-muted);
+}
+
+/* ---------- 03 Gameplay ---------- */
+.gameplay__media {
+  margin-top: clamp(40px, 5vw, 64px);
+}
+
+
+/* ---------- 04 A Hora do Vampiro ---------- */
+.night {
+  padding-block: clamp(160px, 18vw, 280px);
+  text-align: center;
+}
+.night__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.night__time {
+  font-size: var(--text-caption);
+  letter-spacing: 0.32em;
+  padding-left: 0.32em;
+}
+.night h2 {
+  margin: 28px 0 44px;
+  font-size: clamp(56px, 7vw + 16px, 120px);
+  line-height: 1;
+  color: var(--color-danger);
+}
+.night__lead {
+  font-size: var(--text-lead);
+}
+.night__text {
+  margin-top: 16px;
+  max-width: var(--measure);
+  color: var(--color-muted);
+}
+.audio {
+  margin-top: 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+.audio__hint {
+  font-size: var(--text-caption);
+  color: var(--color-muted);
+}
+
+/* ---------- 05 Galeria ---------- */
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 40px 24px;
+  margin-top: clamp(40px, 5vw, 64px);
+  align-items: start;
+}
+
+/* ---------- 06 Chamada final — linguagem da tela de amanhecer ---------- */
+.final {
+  /* Ocupa uma tela inteira (menos o cabeçalho) e centraliza o conteúdo ao clicar em "Jogar agora". */
+  min-height: calc(100svh - var(--header-height));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-block: 48px;
+  text-align: center;
+}
+.final__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.final__sun {
+  width: 80px;
+  height: auto;
+  margin-bottom: 12px;
+}
+.final h2 {
+  font-size: var(--text-section);
+  margin-bottom: 20px;
+}
+
+/* Superfícies com contorno irregular: o filtro age só no fundo, o texto fica nítido. */
+.rough {
+  position: relative;
+  isolation: isolate;
+}
+.rough::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 12px;
+  filter: url(#traco);
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.tag--day {
+  padding: 10px 32px 8px;
+  font-family: var(--font-hand);
+  font-size: clamp(20px, 1vw + 16px, 26px);
+  line-height: 1.1;
+  color: var(--color-ink);
+}
+.tag--day::before {
+  background: var(--color-note);
+}
+.tag--sun {
+  margin-top: 14px;
+  padding: 8px 28px;
+  font-size: 15px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.tag--sun::before {
+  border: 3px solid var(--color-paper);
+  border-radius: 999px;
+}
+.final__report {
+  margin: clamp(24px, 2.5vw, 36px) 0;
+  list-style: none;
+  font-size: 16px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  line-height: 1.6;
+}
+.final__report li::before {
+  content: "•";
+  margin-right: 10px;
+}
+.final__bar {
+  width: min(100%, 880px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px 36px;
+  padding: 16px clamp(20px, 4vw, 48px);
+  margin-bottom: clamp(32px, 3.5vw, 48px);
+  color: var(--color-ink);
+}
+.final__bar::before {
+  background: var(--color-paper);
+}
+.final__bar-label {
+  font-family: var(--font-hand);
+  font-size: 22px;
+  padding-right: 36px;
+  border-right: 2px solid var(--color-ink);
+}
+.final__stats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px 36px;
+}
+.final__stat {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: baseline;
+  gap: 8px;
+  font-family: var(--font-hand);
+}
+.final__stat dd {
+  font-size: 34px;
+  line-height: 1;
+}
+.final__stat dt {
+  font-size: 20px;
+}
+/* Downloads: duas opções separadas por um traço vertical. */
+.downloads__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: min(100%, 780px);
+  list-style: none;
+}
+.download {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px clamp(20px, 4vw, 48px);
+}
+.download + .download {
+  border-left: 2px solid var(--color-line);
+}
+.download__icon {
+  width: 48px;
+  height: 48px;
+  margin-bottom: 12px;
+  filter: url(#traco);
+}
+.download__title {
+  font-size: clamp(22px, 0.8vw + 18px, 28px);
+}
+.download__detail {
+  margin: 4px 0 16px;
+  font-size: var(--text-caption);
+  color: var(--color-muted);
+}
+.btn--disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.btn--disabled:hover {
+  transform: none;
+}
+.downloads__note {
+  margin: 20px auto 0;
+  max-width: 26rem;
+  font-size: var(--text-caption);
+  color: var(--color-muted);
+}
+.visually-hidden {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+
+/* ---------- De dia: papel branco e traço preto, como as telas do jogo ---------- */
+.dia {
+  --color-muted: rgb(0 0 0 / 0.7);
+  --color-line: rgb(0 0 0 / 0.2);
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+.dia figcaption {
+  color: var(--color-muted);
+}
+.dia .shot {
+  outline: 3px solid var(--color-ink);
+  outline-offset: -1px;
+}
+
+/* ---------- Gameplay editorial: número grande, título, texto e uma linha de dados ---------- */
+.regras {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: clamp(56px, 7vw, 96px);
+  border-top: 3px solid var(--color-ink);
+}
+.regra {
+  position: relative;
+  padding: 28px clamp(20px, 2.6vw, 40px) 8px;
+  transition-delay: calc(var(--ordem) * 120ms);
+}
+.regra + .regra {
+  border-left: 2px solid var(--color-ink);
+}
+.regra:first-child {
+  padding-left: 0;
+}
+.regra__num {
+  display: block;
+  font-weight: 700; /* Comic Relief: o zero da Lacquer sai cortado ("Ø") */
+  font-size: clamp(88px, 7vw + 20px, 140px);
+  line-height: 0.85;
+  color: transparent;
+  -webkit-text-stroke: 2px var(--color-ink);
+  transform: translateY(24px);
+  opacity: 0;
+  transition:
+    transform 0.9s var(--ease),
+    opacity 0.9s var(--ease),
+    color 0.3s var(--ease);
+  transition-delay: calc(var(--ordem) * 120ms + 150ms);
+}
+.regra.is-visible .regra__num {
+  transform: none;
+  opacity: 1;
+}
+.regra:hover .regra__num {
+  color: var(--color-ink);
+}
+.regra__sprite {
+  position: absolute;
+  top: 34px;
+  right: clamp(8px, 1.5vw, 24px);
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  transform: rotate(-8deg);
+  transition: transform 0.4s var(--ease);
+}
+.regra:hover .regra__sprite {
+  transform: rotate(6deg) scale(1.08);
+}
+.regra h3 {
+  margin: 18px 0 14px;
+  font-size: clamp(34px, 1.6vw + 22px, 48px);
+}
+.regra p {
+  max-width: 22rem;
+  color: var(--color-muted);
+}
+.regra .regra__meta {
+  margin-top: 20px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--color-line);
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-ink);
+}
+.regras__citacao {
+  margin: clamp(56px, 6vw, 88px) auto 0;
+  max-width: 36rem;
+  font-family: var(--font-diario);
+  font-size: clamp(26px, 1.6vw + 16px, 38px);
+  line-height: 1.25;
+  text-align: center;
+}
+
+/* ---------- A história: o quadrinho se monta com a rolagem ---------- */
+.historia {
+  /* t vem do JS (1 → n + 0,6). Cada quadro i chega quando t vai de i até i + 1. */
+  --t: 1;
+  --fim: clamp(0, (var(--t) - var(--n)) / 0.6, 1);
+  position: relative;
+  height: calc(var(--n) * 85svh + 100svh);
+}
+.historia__palco {
+  position: sticky;
+  top: var(--header-height);
+  height: calc(100svh - var(--header-height));
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  grid-template-rows: minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(24px, 4vw, 64px);
+  padding-block: 24px;
+}
+.historia__titulo {
+  font-size: var(--text-section);
+}
+.historia__contador {
+  margin: 20px 0 16px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--color-muted);
+}
+.historia__contador span {
+  color: var(--color-paper);
+}
+.historia__pagina {
+  align-self: stretch;
+  min-height: 0;
+  max-height: 760px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: clamp(8px, 1vw, 16px);
+}
+.hq {
+  --pi: clamp(0, var(--t) - var(--i), 1);
+  --vai: calc(1 - var(--pi));
+  --dim: calc(clamp(0, var(--t) - var(--i) - 1, 1) * (1 - var(--fim)));
+  position: relative;
+  min-height: 0;
+  opacity: clamp(0, var(--pi) * 2.5, 1);
+  transform: translate(calc(var(--vai) * var(--de-x)), calc(var(--vai) * var(--de-y)))
+    rotate(calc(var(--vai) * var(--giro) + var(--repouso)))
+    scale(calc(1 + var(--vai) * 0.5));
+  filter: brightness(calc(1 - 0.55 * var(--dim)));
+  will-change: transform, opacity;
+}
+.hq img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+/* De onde cada quadro vem (voando) e onde encaixa na página.
+   --x/--y/--w/--h: posição de cada quadro na página do quadrinho do jogo
+   (QUADROS em scripts/introducao.gd: página de 971 × 1052,5 a partir de (795, 14)). */
+.hq--1 { --x: 1.03%; --y: 0%; --w: 56.38%; --h: 33.87%; --de-x: -60vw; --de-y: -10vh; --giro: -18deg; }
+.hq--2 { --x: 52.52%; --y: 0.05%; --w: 47.43%; --h: 34.11%; --de-x: 60vw; --de-y: -20vh; --giro: 16deg; }
+.hq--3 { --x: 0%; --y: 33.82%; --w: 51.65%; --h: 35.44%; --de-x: -60vw; --de-y: 20vh; --giro: -12deg; }
+.hq--4 { --x: 47.89%; --y: 33.54%; --w: 52.11%; --h: 36.72%; --de-x: 60vw; --de-y: 25vh; --giro: 14deg; }
+.hq--5 { --x: 0%; --y: 69.26%; --w: 97.43%; --h: 30.74%; --de-x: 0vw; --de-y: 70vh; --giro: -8deg; }
+.hq {
+  --repouso: 0deg;
+}
+
+/* No computador: a página montada, cada quadro encaixado no seu lugar. */
+@media (min-width: 761px) {
+  .historia__pagina {
+    position: relative;
+    display: block;
+    justify-self: center;
+    height: 100%;
+    max-height: 820px;
+    max-width: 100%;
+    aspect-ratio: 971 / 1052.5;
+  }
+  .hq {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: var(--w);
+    height: var(--h);
+    margin: 0;
+  }
+  .hq img {
+    object-fit: fill;
+  }
+}
+
+.fala {
+  position: relative;
+  display: grid;
+  padding: 22px 26px;
+  border: 3px solid var(--color-paper);
+  border-radius: 12px;
+  font-size: clamp(17px, 0.5vw + 14px, 21px);
+  font-weight: 700;
+  line-height: 1.5;
+  cursor: default;
+}
+/* O texto inteiro (invisível) e o digitado ocupam o mesmo lugar: a caixa já nasce do tamanho final. */
+.fala__fantasma,
+.fala__texto {
+  grid-area: 1 / 1;
+}
+.fala__fantasma {
+  visibility: hidden;
+}
+.fala__cursor {
+  animation: pisca 0.9s steps(1) infinite;
+}
+@keyframes pisca {
+  50% {
+    opacity: 0;
+  }
+}
+.historia-lista {
+  list-style: none;
+  display: grid;
+  gap: 48px;
+  margin-top: 40px;
+}
+.historia-lista img {
+  width: 100%;
+  height: auto;
+  margin-bottom: 16px;
+}
+
+/* ---------- Diário de Neville: o caderno folheando com a rolagem ---------- */
+.diario {
+  position: relative;
+  height: 320svh;
+}
+.diario__palco {
+  position: sticky;
+  top: var(--header-height);
+  height: calc(100svh - var(--header-height));
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  align-items: center;
+  gap: clamp(24px, 4vw, 64px);
+}
+.diario__texto-lado h2 {
+  font-size: var(--text-section);
+  margin-bottom: 20px;
+}
+.diario__texto-lado p {
+  max-width: 24rem;
+  color: var(--color-muted);
+}
+.caderno {
+  perspective: 2200px;
+  display: grid;
+  place-items: center;
+}
+.caderno__livro {
+  /* duas páginas de 833 × 1035 lado a lado */
+  --largura: min(100%, calc((100svh - var(--header-height) - 80px) * 2 * 833 / 1035), 820px);
+  position: relative;
+  width: var(--largura);
+  aspect-ratio: 1666 / 1035;
+  container-type: inline-size;
+  transform-style: preserve-3d;
+  transform: rotateX(10deg);
+}
+/* Sombra dura embaixo do caderno (filter achataria o 3D da folha virando) */
+.caderno__livro::before {
+  content: "";
+  position: absolute;
+  inset: 4% -1% -4% -1%;
+  background: var(--color-ink);
+  border-radius: 18px;
+  transform: translateZ(-2px);
+}
+.caderno__pag {
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 100%;
+}
+.caderno__pag--esq {
+  left: 0;
+}
+.caderno__pag--dir {
+  left: 50%;
+  background-size: 100% 100%;
+}
+.folha {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 50%;
+  height: 100%;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.folha .caderno__pag {
+  left: 0;
+  width: 100%;
+  backface-visibility: hidden;
+  background-size: 100% 100%;
+}
+.folha__verso {
+  transform: rotateY(180deg);
+}
+/* A curva do papel escurece a folha enquanto ela está de pé no meio da virada. */
+.folha__frente::after,
+.folha__verso + .folha__frente::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(0 0 0 / 0.35), transparent 40%);
+  opacity: var(--sombra, 0);
+  pointer-events: none;
+}
+.caderno__entrada {
+  position: absolute;
+  inset: 11% 8% 8% 15%;
+  font-family: var(--font-diario);
+  font-size: 2.9cqw; /* acompanha a largura do caderno */
+  line-height: 1.38;
+  color: #1a1a1a;
+}
+.caderno__entrada strong {
+  display: block;
+  font-weight: 400;
+  color: var(--color-danger);
+}
+
+/* ---------- Relógio do dia (anda com a rolagem) ---------- */
+.relogio {
+  position: fixed;
+  z-index: 35;
+  right: clamp(12px, 2vw, 28px);
+  bottom: clamp(12px, 2vw, 28px);
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 10px;
+  padding: 10px 18px 10px 12px;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  border: 3px solid var(--color-paper);
+  border-radius: 14px;
+  box-shadow: 0 0 0 3px var(--color-ink);
+  opacity: 0;
+  transform: translateY(20px);
+  pointer-events: none;
+  transition:
+    opacity 0.4s var(--ease),
+    transform 0.4s var(--ease),
+    border-color 0.4s var(--ease);
+}
+.relogio.is-visivel {
+  opacity: 1;
+  transform: none;
+}
+.relogio__cuco {
+  grid-row: span 2;
+  width: 48px;
+  height: auto;
+  filter: invert(1);
+}
+.relogio__hora {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.relogio__rotulo {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.relogio--fim,
+.relogio--noite {
+  border-color: var(--color-danger);
+}
+.relogio--fim .relogio__hora,
+.relogio--noite .relogio__hora,
+.relogio--noite .relogio__rotulo {
+  color: var(--color-danger);
+}
+.relogio--fim .relogio__rotulo {
+  animation: pisca 1s steps(1) infinite;
+}
+
+/* ---------- Downloads: aparelho certo primeiro, ajuda para instalar ---------- */
+.download {
+  position: relative;
+}
+.download--recomendado .download__icon {
+  color: var(--color-hover);
+}
+.download__selo {
+  margin-bottom: 10px;
+  padding: 2px 12px;
+  background: var(--color-hover);
+  color: var(--color-ink);
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.download__ajuda {
+  margin-top: 16px;
+  max-width: 22rem;
+  font-size: 14px;
+  text-align: left;
+  color: var(--color-muted);
+}
+.download__ajuda summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--color-paper);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.download__ajuda summary:hover {
+  color: var(--color-hover);
+}
+.download__ajuda ol {
+  padding-left: 1.2em;
+  display: grid;
+  gap: 6px;
+}
+.downloads__aviso {
+  margin: 0 auto 24px;
+  max-width: 30rem;
+  padding: 10px 16px;
+  border: 2px solid var(--color-hover);
+  border-radius: 10px;
+  font-size: 15px;
+}
+
+/* ---------- Rodapé ---------- */
+.footer {
+  border-top: 1px solid var(--color-line);
+}
+.footer__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px 48px;
+  flex-wrap: wrap;
+  padding-block: 36px;
+  font-size: var(--text-caption);
+  color: var(--color-muted);
+}
+.footer__note {
+  flex: 1 1 280px;
+  text-align: center;
+}
+.footer__note cite {
+  font-style: italic;
+  color: var(--color-paper);
+}
+.footer__meta {
+  display: flex;
+  gap: 8px 24px;
+  flex-wrap: wrap;
+}
+.footer__meta a:hover {
+  color: var(--color-hover);
+}
+.footer__list {
+  list-style: none;
+}
+
+/* ---------- Modal ---------- */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: clamp(16px, 4vw, 48px);
+  background: rgb(0 0 0 / 0.94);
+}
+.modal__dialog {
+  position: relative;
+  width: min(100%, 1400px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+.modal__close {
+  align-self: flex-end;
+  min-height: 44px;
+  padding: 0 4px;
+  background: none;
+  border: 0;
+  color: var(--color-paper);
+  font-size: 15px;
+  cursor: pointer;
+}
+.modal__close span {
+  margin-left: 6px;
+  font-size: 22px;
+  vertical-align: -2px;
+}
+.modal__image {
+  max-width: 100%;
+  max-height: calc(100svh - 200px);
+  width: auto;
+  height: auto;
+  border-radius: var(--radius);
+  animation: fade-in 0.35s var(--ease);
+}
+.modal__bar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+}
+.modal__caption {
+  display: flex;
+  gap: 16px;
+  font-size: var(--text-caption);
+  color: var(--color-muted);
+}
+.modal__nav {
+  width: 48px;
+  height: 48px;
+  background: none;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+  color: var(--color-paper);
+  font-size: 20px;
+  cursor: pointer;
+  transition: border-color 0.2s var(--ease);
+}
+.modal__nav:hover,
+.modal__close:hover {
+  border-color: var(--color-hover);
+  color: var(--color-hover);
+}
+
+/* ---------- Revelação ao rolar ---------- */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 0.8s var(--ease),
+    transform 0.8s var(--ease);
+}
+[data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---------- Responsivo ---------- */
+@media (max-width: 900px) {
+  .about__text {
+    grid-column: 1 / span 6;
+  }
+  .about__art {
+    grid-column: 8 / span 5;
+  }
+}
+
+@media (max-width: 760px) {
+  :root {
+    --header-height: 60px;
+  }
+  .header__toggle {
+    display: block;
+  }
+  .header__nav {
+    display: none;
+    position: absolute;
+    top: var(--header-height);
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    padding: 8px var(--gutter) 24px;
+    background: var(--color-ink);
+    border-bottom: 1px solid var(--color-line);
+  }
+  .header__nav.is-open {
+    display: flex;
+  }
+  .header__link {
+    padding: 12px 0;
+    font-size: 18px;
+    color: var(--color-paper);
+  }
+  .header__nav .btn {
+    margin-top: 12px;
+    min-height: 48px;
+  }
+  .hero {
+    padding-bottom: 180px;
+  }
+  .about__grid {
+    grid-template-columns: 1fr;
+    gap: 56px;
+  }
+  .about__text,
+  .about__art {
+    grid-column: 1;
+  }
+  .about__art {
+    justify-self: start;
+    max-width: 320px;
+  }
+  .gallery {
+    grid-template-columns: 1fr;
+  }
+  .regras {
+    grid-template-columns: 1fr;
+  }
+  .regra,
+  .regra:first-child {
+    padding: 28px 0 32px;
+  }
+  .regra + .regra {
+    border-left: 0;
+    border-top: 2px solid var(--color-ink);
+  }
+  /* História no celular: um quadro por vez, empilhando como cartas */
+  .historia {
+    height: calc(var(--n) * 75svh + 100svh);
+  }
+  .historia__palco {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    align-items: stretch;
+    gap: 12px;
+    padding-block: 16px 84px;
+  }
+  .historia__lado {
+    display: contents;
+  }
+  .historia__titulo {
+    font-size: 34px;
+  }
+  .historia__contador {
+    display: none;
+  }
+  .historia__pagina {
+    grid-row: 2;
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr;
+  }
+  .hq {
+    grid-area: 1 / 1 !important;
+    --de-y: 60vh !important;
+  }
+  .historia__lado > div[aria-live] {
+    grid-row: 3;
+    position: relative;
+    z-index: 2;
+    background: var(--color-ink);
+  }
+  .fala {
+    padding: 14px 16px;
+    font-size: 16px;
+  }
+  /* Diário no celular: o caderno embaixo do título */
+  .diario__palco {
+    grid-template-columns: 1fr;
+    align-content: center;
+    gap: 28px;
+  }
+  .diario__texto-lado h2 {
+    font-size: 36px;
+    margin-bottom: 8px;
+  }
+  .caderno__livro {
+    --largura: min(100%, 620px);
+  }
+  .relogio {
+    padding: 6px 12px 6px 8px;
+  }
+  .relogio__cuco {
+    width: 34px;
+  }
+  .relogio__hora {
+    font-size: 22px;
+  }
+  .downloads__list {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+  .download + .download {
+    border-left: 0;
+    border-top: 2px solid var(--color-line);
+    padding-top: 40px;
+  }
+  .final__bar-label {
+    width: 100%;
+    padding-right: 0;
+    border-right: 0;
+  }
+  .modal__image {
+    max-height: calc(100svh - 180px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .regra__num {
+    opacity: 1;
+    transform: none;
+  }
+  .diario {
+    height: auto;
+    padding-block: var(--section-space);
+  }
+  .diario__palco {
+    position: static;
+    height: auto;
+  }
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
