@@ -11,7 +11,7 @@ export const arquivo = (caminho: string) => `${import.meta.env.BASE_URL}${caminh
 // baixa o arquivo da Release mais nova: publicar uma versão nova não exige mudar o site.
 export const GITHUB = {
   usuario: "crispedrosa",
-  repositorio: "a-hora-do-vampiro",
+  repositorio: "landing-hora-do-vampiro",
 };
 export const VERSAO = "1.0";
 const daRelease = (nome: string) =>

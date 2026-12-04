@@ -1,6 +1,6 @@
 # Como publicar a landing no GitHub Pages (com os downloads funcionando)
 
-O site fica em **https://crispedrosa.github.io/a-hora-do-vampiro/**.
+O site fica em **https://crispedrosa.github.io/landing-hora-do-vampiro/**.
 Os jogos ficam numa **Release** do mesmo repositório. O GitHub não aceita arquivos com mais de 100 MB dentro do repositório (o .exe tem 185 MB e o .apk tem 102 MB), mas aceita até 2 GB por arquivo numa Release.
 Se quiser outro nome de repositório, troque `GITHUB.repositorio` em `src/config.ts`.
 
@@ -8,7 +8,7 @@ Se quiser outro nome de repositório, troque `GITHUB.repositorio` em `src/config
 1. File → Add local repository → escolha `Downloads/landing-hora-do-vampiro`. A pasta já é um repositório git, ainda sem commits.
 2. Faça o primeiro commit (sugestão: `Landing page de A Hora do Vampiro com a cara do jogo`).
 3. Clique em **Publish repository**:
-   - Nome: `a-hora-do-vampiro`.
+   - Nome: `landing-hora-do-vampiro`.
    - **Desmarque "Keep this code private".** No plano grátis, o GitHub Pages só funciona com repositório público.
 
 ## 2. Ligar o GitHub Pages (uma vez)
